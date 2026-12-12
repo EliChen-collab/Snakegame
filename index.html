@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>贪吃蛇游戏 - 马里奥主题</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2980, #26d0ce);
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* 导航栏样式 */
+        header {
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #36D1DC;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+            align-items: center;
+        }
+        
+        .nav-links li {
+            margin-left: 2rem;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover {
+            color: #36D1DC;
+        }
+        
+        .nav-links a.active {
+            color: #36D1DC;
+            border-bottom: 2px solid #36D1DC;
+        }
+        
+        .language-selector {
+            display: flex;
+            align-items: center;
+            margin-left: 2rem;
+        }
+        
+        .language-selector select {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid #36D1DC;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+        
+        .language-selector select option {
+            background: #333;
+            color: white;
+        }
+        
+        /* 主要内容区样式 */
+        main {
+            padding: 2rem 0;
+            min-height: calc(100vh - 140px);
+        }
+        
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* 首页样式 */
+        .hero {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 3rem;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #1a2980;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            color: #555;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: linear-gradient(to right, #36D1DC, #5B86E5);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .feature-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .feature-card h3 {
+            color: #1a2980;
+            margin-bottom: 1rem;
+        }
+        
+        .feature-card p {
+            color: #666;
+        }
+        
+        /* 游戏页面样式 */
+        .game-page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .game-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            width: 100%;
+        }
+        
+        .game-area {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+        
+        #game-board {
+            border: 2px solid #2c3e50;
+            border-radius: 5px;
+            background-color: #111;
+            display: block;
+        }
+        
+        .game-info {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            min-width: 300px;
+        }
+        
+        .game-info h3 {
+            color: #1a2980;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        
+        .score-container, .high-score-container {
+            background: rgba(54, 209, 220, 0.1);
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .score-container span, .high-score-container span {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #1a2980;
+        }
+        
+        .controls {
+            margin-top: 20px;
+        }
+        
+        .control-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .control-buttons button {
+            flex: 1;
+        }
+        
+        .direction-buttons {
+            display: grid;
+            grid-template-areas:
+                ". up ."
+                "left . right"
+                ". down .";
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .direction-btn {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            padding: 0;
+        }
+        
+        #btn-up { grid-area: up; }
+        #btn-left { grid-area: left; }
+        #btn-right { grid-area: right; }
+        #btn-down { grid-area: down; }
+        
+        .game-status {
+            text-align: center;
+            margin-top: 10px;
+            font-weight: bold;
+            color: #1a2980;
+            min-height: 24px;
+        }
+        
+        .instructions {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(54, 209, 220, 0.1);
+            border-radius: 8px;
+        }
+        
+        .instructions h4 {
+            color: #1a2980;
+            margin-bottom: 10px;
+        }
+        
+        .instructions p {
+            font-size: 0.9rem;
+            color: #555;
+            margin-bottom: 5px;
+        }
+        
+        .music-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .color-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .color-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .color-option:hover {
+            background: rgba(54, 209, 220, 0.1);
+        }
+        
+        .color-option.active {
+            background: rgba(54, 209, 220, 0.2);
+            border: 1px solid #36D1DC;
+        }
+        
+        .color-preview {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 1px solid #ccc;
+        }
+        
+        .audio-permission {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            text-align: center;
+            border: 2px solid #36D1DC;
+        }
+        
+        /* 全屏样式 */
+        .fullscreen-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(54, 209, 220, 0.8);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+        }
+        
+        .fullscreen-btn:hover {
+            background: rgba(54, 209, 220, 1);
+            transform: scale(1.1);
+        }
+        
+        /* 全屏模式下的样式 */
+        body.fullscreen {
+            overflow: hidden;
+            background: #000;
+        }
+        
+        body.fullscreen .container {
+            max-width: 100%;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        body.fullscreen main {
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        body.fullscreen .game-page {
+            flex: 1;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+        
+        body.fullscreen .game-container {
+            height: 90vh;
+            max-height: 90vh;
+            width: 90%;
+            max-width: 1200px;
+            align-items: center;
+            justify-content: center;
+            transform: scale(0.85);
+            transform-origin: center;
+        }
+        
+        body.fullscreen .game-area {
+            flex: 1;
+            max-width: 60vh;
+            max-height: 60vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        body.fullscreen #game-board {
+            width: 100% !important;
+            height: 100% !important;
+            max-width: 60vh;
+            max-height: 60vh;
+        }
+        
+        body.fullscreen .game-info {
+            max-width: 300px;
+            margin: 0 20px;
+            height: auto;
+        }
+        
+        body.fullscreen header, 
+        body.fullscreen footer {
+            display: none;
+        }
+        
+        /* 关于页面样式 */
+        .about-content {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 3rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .about-content h2 {
+            color: #1a2980;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        
+        .about-content p {
+            margin-bottom: 1.5rem;
+            color: #555;
+        }
+        
+        /* 排行榜样式 */
+        .leaderboard-content {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 3rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .leaderboard-content h2 {
+            color: #1a2980;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #36D1DC;
+            color: white;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        
+        tr:hover {
+            background-color: #e9f7f7;
+        }
+        
+        .no-scores {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        
+        /* 玩家姓名输入 */
+        .player-input {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .player-input input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            width: 200px;
+            margin-right: 10px;
+        }
+        
+        /* 页脚样式 */
+        footer {
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            text-align: center;
+            padding: 1.5rem 0;
+            margin-top: 2rem;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .hero p {
+                font-size: 1rem;
+            }
+            
+            .game-container {
+                flex-direction: column;
+            }
+            
+            .game-info {
+                width: 100%;
+            }
+            
+            body.fullscreen .game-container {
+                flex-direction: row;
+                transform: scale(0.75);
+            }
+            
+            body.fullscreen .game-info {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">贪吃蛇游戏</div>
+                <ul class="nav-links">
+                    <li><a href="#" class="nav-link active" data-page="home">首页</a></li>
+                    <li><a href="#" class="nav-link" data-page="game">开始游戏</a></li>
+                    <li><a href="#" class="nav-link" data-page="leaderboard">排行榜</a></li>
+                    <li><a href="#" class="nav-link" data-page="about">关于</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主要内容区 -->
+    <main class="container">
+        <!-- 首页 -->
+        <section id="home" class="page active">
+            <div class="hero">
+                <h1>经典贪吃蛇游戏</h1>
+                <p>重温经典，挑战自我！控制小蛇吃掉食物，变得更强更长，但要小心别撞到自己或墙壁！</p>
+                <a href="#" class="btn start-game-btn" data-page="game">开始游戏</a>
+            </div>
+            
+            <div class="features">
+                <div class="feature-card">
+                    <h3>简单易上手</h3>
+                    <p>使用方向键或屏幕按钮控制蛇的移动，规则简单，任何人都可以快速上手。</p>
+                </div>
+                <div class="feature-card">
+                    <h3>挑战性十足</h3>
+                    <p>随着蛇身变长，游戏难度逐渐增加，考验你的反应速度和策略规划。</p>
+                </div>
+                <div class="feature-card">
+                    <h3>优化全屏模式</h3>
+                    <p>全屏模式下游戏区域保持适当比例，不会过度放大，提供更舒适的游戏体验！</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 游戏页面 -->
+        <section id="game" class="page">
+            <div class="game-page">
+                <h2>贪吃蛇游戏</h2>
+                <div class="game-container">
+                    <div class="game-area">
+                        <canvas id="game-board" width="400" height="400"></canvas>
+                    </div>
+                    
+                    <div class="game-info">
+                        <h3>游戏控制</h3>
+                        <div class="score-container">得分: <span id="score">0</span></div>
+                        <div class="high-score-container">最高分: <span id="high-score">0</span></div>
+                        
+                        <div class="controls">
+                            <div class="control-buttons">
+                                <button id="start-btn" class="btn">开始游戏</button>
+                                <button id="pause-btn" class="btn">暂停</button>
+                                <button id="restart-btn" class="btn">重新开始</button>
+                            </div>
+                            
+                            <div class="direction-buttons">
+                                <button class="direction-btn btn" id="btn-up">↑</button>
+                                <button class="direction-btn btn" id="btn-left">←</button>
+                                <button class="direction-btn btn" id="btn-right">→</button>
+                                <button class="direction-btn btn" id="btn-down">↓</button>
+                            </div>
+                            
+                            <div class="game-status" id="game-status">点击"开始游戏"按钮</div>
+                            
+                            <div class="color-controls">
+                                <h4>选择蛇的颜色:</h4>
+                                <div class="color-option active" data-color="blue">
+                                    <div class="color-preview" style="background: linear-gradient(to right, #1E88E5, #42A5F5);"></div>
+                                    <span>蓝色主题</span>
+                                </div>
+                                <div class="color-option" data-color="green">
+                                    <div class="color-preview" style="background: linear-gradient(to right, #4CAF50, #8BC34A);"></div>
+                                    <span>绿色主题</span>
+                                </div>
+                                <div class="color-option" data-color="red">
+                                    <div class="color-preview" style="background: linear-gradient(to right, #F44336, #FF9800);"></div>
+                                    <span>红色主题</span>
+                                </div>
+                                <div class="color-option" data-color="purple">
+                                    <div class="color-preview" style="background: linear-gradient(to right, #9C27B0, #E91E63);"></div>
+                                    <span>紫色主题</span>
+                                </div>
+                                <div class="color-option" data-color="rainbow">
+                                    <div class="color-preview" style="background: linear-gradient(to right, red, orange, yellow, green, blue, indigo, violet);"></div>
+                                    <span>彩虹主题</span>
+                                </div>
+                            </div>
+                            
+                            <div class="music-controls">
+                                <button id="bgm-toggle" class="btn btn-small">马里奥音乐: 开</button>
+                                <button id="sfx-toggle" class="btn btn-small">音效: 开</button>
+                                <button id="fullscreen-btn" class="btn btn-small">全屏模式</button>
+                            </div>
+                            
+                            <div class="audio-permission" id="audio-permission">
+                                <p>为了获得完整的游戏体验，请点击下方按钮启用音效</p>
+                                <button id="enable-audio" class="btn btn-small">启用音效</button>
+                            </div>
+                        </div>
+                        
+                        <div class="instructions">
+                            <h4>游戏说明</h4>
+                            <p>使用方向键或屏幕按钮控制蛇的移动方向</p>
+                            <p>吃到黄色食物可以增加长度和得分</p>
+                            <p>撞到墙壁或自己的身体会导致游戏结束</p>
+                            <p>按空格键可以暂停/继续游戏</p>
+                            <p>按F键可以切换全屏模式</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 排行榜页面 -->
+        <section id="leaderboard" class="page">
+            <div class="leaderboard-content">
+                <h2>游戏排行榜</h2>
+                
+                <div class="player-input">
+                    <input type="text" id="player-name" placeholder="输入你的名字" maxlength="15">
+                    <button id="save-score" class="btn">保存成绩</button>
+                </div>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>排名</th>
+                            <th>玩家</th>
+                            <th>分数</th>
+                            <th>日期</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-body">
+                        <!-- 排行榜数据将通过JavaScript动态生成 -->
+                    </tbody>
+                </table>
+                <div id="no-scores" class="no-scores" style="display: none;">
+                    <p>暂无成绩记录，快去玩游戏吧！</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 关于页面 -->
+        <section id="about" class="page">
+            <div class="about-content">
+                <h2>关于贪吃蛇游戏</h2>
+                <p>贪吃蛇是一款经典电子游戏，最早出现在20世纪70年代的街机游戏中。随着时间推移，它演变成各种版本，最著名的是诺基亚手机上的版本。</p>
+                <p>这个网页版贪吃蛇游戏使用HTML5 Canvas和JavaScript开发，保留了经典玩法的同时，增加了现代化的界面和交互体验。</p>
+                <p>游戏规则简单但富有挑战性：控制蛇吃掉随机出现的食物，每吃一个食物蛇身就会变长，得分增加。游戏结束的条件是蛇撞到墙壁或自己的身体。</p>
+                <p>现在游戏添加了优化的全屏模式，让您完全沉浸在游戏世界中，享受更舒适的游戏体验！</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- 全屏按钮 -->
+    <button id="floating-fullscreen-btn" class="fullscreen-btn" title="切换全屏">⛶</button>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 贪吃蛇游戏 - 经典在线游戏 | 使用HTML5和JavaScript开发</p>
+        </div>
+    </footer>
+
+    <!-- 音频元素 -->
+    <audio id="bgm" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+        您的浏览器不支持音频元素。
+    </audio>
+    <audio id="eat-sound">
+        <source src="https://www.soundjay.com/buttons/sounds/button-09.mp3" type="audio/mpeg">
+        您的浏览器不支持音频元素。
+    </audio>
+    <audio id="gameover-sound">
+        <source src="https://www.soundjay.com/buttons/sounds/button-10.mp3" type="audio/mpeg">
+        您的浏览器不支持音频元素。
+    </audio>
+
+    <script>
+        // 游戏常量
+        const GRID_SIZE = 20;
+        const GAME_WIDTH = 400;
+        const GAME_HEIGHT = 400;
+        const GRID_WIDTH = GAME_WIDTH / GRID_SIZE;
+        const GRID_HEIGHT = GAME_HEIGHT / GRID_SIZE;
+
+        // 游戏变量
+        let snake = [];
+        let food = {};
+        let direction = 'right';
+        let nextDirection = 'right';
+        let score = 0;
+        let highScore = localStorage.getItem('snakeHighScore') || 0;
+        let gameSpeed = 150;
+        let gameInterval;
+        let isGameOver = false;
+        let isPaused = false;
+        let currentScore = 0;
+        let isFullscreen = false;
+
+        // 颜色设置
+        let currentColorTheme = localStorage.getItem('snakeColor') || 'blue';
+        const colorThemes = {
+            'blue': {
+                head: '#1E88E5',
+                body: '#42A5F5',
+                border: '#0D47A1'
+            },
+            'green': {
+                head: '#4CAF50',
+                body: '#8BC34A',
+                border: '#2E7D32'
+            },
+            'red': {
+                head: '#F44336',
+                body: '#FF9800',
+                border: '#C62828'
+            },
+            'purple': {
+                head: '#9C27B0',
+                body: '#E91E63',
+                border: '#6A1B9A'
+            },
+            'rainbow': {
+                head: '#FF0000',
+                body: '#FF7F00',
+                border: '#4B0082'
+            }
+        };
+
+        // 音效设置
+        let bgmEnabled = localStorage.getItem('snakeBGM') !== 'false';
+        let sfxEnabled = localStorage.getItem('snakeSFX') !== 'false';
+        let audioEnabled = false; // 需要用户交互才能启用音频
+        
+        // DOM元素
+        const canvas = document.getElementById('game-board');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const highScoreElement = document.getElementById('high-score');
+        const gameStatusElement = document.getElementById('game-status');
+        const startBtn = document.getElementById('start-btn');
+        const pauseBtn = document.getElementById('pause-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const upBtn = document.getElementById('btn-up');
+        const downBtn = document.getElementById('btn-down');
+        const leftBtn = document.getElementById('btn-left');
+        const rightBtn = document.getElementById('btn-right');
+        const playerNameInput = document.getElementById('player-name');
+        const saveScoreBtn = document.getElementById('save-score');
+        const bgmToggle = document.getElementById('bgm-toggle');
+        const sfxToggle = document.getElementById('sfx-toggle');
+        const fullscreenBtn = document.getElementById('fullscreen-btn');
+        const floatingFullscreenBtn = document.getElementById('floating-fullscreen-btn');
+        const audioPermission = document.getElementById('audio-permission');
+        const enableAudioBtn = document.getElementById('enable-audio');
+        const colorOptions = document.querySelectorAll('.color-option');
+        
+        // 音频元素
+        const bgmAudio = document.getElementById('bgm');
+        const eatSoundAudio = document.getElementById('eat-sound');
+        const gameoverSoundAudio = document.getElementById('gameover-sound');
+
+        // 设置canvas尺寸
+        canvas.width = GAME_WIDTH;
+        canvas.height = GAME_HEIGHT;
+
+        // 初始化颜色选择
+        function initializeColorControls() {
+            // 设置当前颜色主题
+            document.querySelector(`.color-option[data-color="${currentColorTheme}"]`).classList.add('active');
+            
+            // 添加颜色选择事件监听器
+            colorOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    // 移除所有active类
+                    colorOptions.forEach(opt => opt.classList.remove('active'));
+                    
+                    // 添加active类到当前选项
+                    this.classList.add('active');
+                    
+                    // 更新颜色主题
+                    currentColorTheme = this.getAttribute('data-color');
+                    localStorage.setItem('snakeColor', currentColorTheme);
+                    
+                    // 重绘游戏（如果游戏正在进行）
+                    if (!isGameOver) {
+                        drawGame();
+                    }
+                });
+            });
+        }
+
+        // 获取蛇身颜色（彩虹主题特殊处理）
+        function getSnakeColor(index, total) {
+            if (currentColorTheme === 'rainbow') {
+                // 彩虹主题：根据位置计算颜色
+                const hue = (index / total) * 360;
+                return `hsl(${hue}, 100%, 50%)`;
+            } else {
+                // 其他主题：根据是否为蛇头返回对应颜色
+                const theme = colorThemes[currentColorTheme];
+                return index === 0 ? theme.head : theme.body;
+            }
+        }
+
+        // 获取蛇边框颜色
+        function getSnakeBorderColor() {
+            if (currentColorTheme === 'rainbow') {
+                return '#4B0082'; // 彩虹主题使用固定的深紫色边框
+            } else {
+                return colorThemes[currentColorTheme].border;
+            }
+        }
+
+        // 初始化音效控制
+        function initializeAudioControls() {
+            // 设置初始状态
+            updateBGMButton();
+            updateSFXButton();
+            updateFullscreenButton();
+            
+            // 添加音效控制事件监听器
+            bgmToggle.addEventListener('click', toggleBGM);
+            sfxToggle.addEventListener('click', toggleSFX);
+            fullscreenBtn.addEventListener('click', toggleFullscreen);
+            floatingFullscreenBtn.addEventListener('click', toggleFullscreen);
+            enableAudioBtn.addEventListener('click', enableAudio);
+        }
+        
+        function enableAudio() {
+            // 标记音频已启用
+            audioEnabled = true;
+            
+            // 隐藏权限请求
+            audioPermission.style.display = 'none';
+            
+            // 如果背景音乐已启用，播放背景音乐
+            if (bgmEnabled) {
+                playBGM();
+            }
+        }
+        
+        // 播放马里奥主题音乐
+        function playBGM() {
+            if (!audioEnabled || !bgmEnabled) return;
+            
+            try {
+                bgmAudio.currentTime = 0;
+                bgmAudio.play();
+            } catch (error) {
+                console.error("无法播放背景音乐:", error);
+            }
+        }
+        
+        function stopBGM() {
+            try {
+                bgmAudio.pause();
+                bgmAudio.currentTime = 0;
+            } catch (error) {
+                console.error("无法停止背景音乐:", error);
+            }
+        }
+        
+        function playEatSound() {
+            if (!audioEnabled || !sfxEnabled) return;
+            
+            try {
+                eatSoundAudio.currentTime = 0;
+                eatSoundAudio.play();
+            } catch (error) {
+                console.error("无法播放吃食物音效:", error);
+            }
+        }
+        
+        function playGameOverSound() {
+            if (!audioEnabled || !sfxEnabled) return;
+            
+            try {
+                gameoverSoundAudio.currentTime = 0;
+                gameoverSoundAudio.play();
+            } catch (error) {
+                console.error("无法播放游戏结束音效:", error);
+            }
+        }
+        
+        function toggleBGM() {
+            bgmEnabled = !bgmEnabled;
+            localStorage.setItem('snakeBGM', bgmEnabled);
+            updateBGMButton();
+            
+            if (bgmEnabled && audioEnabled) {
+                playBGM();
+            } else {
+                stopBGM();
+            }
+        }
+        
+        function toggleSFX() {
+            sfxEnabled = !sfxEnabled;
+            localStorage.setItem('snakeSFX', sfxEnabled);
+            updateSFXButton();
+        }
+        
+        function updateBGMButton() {
+            bgmToggle.textContent = `马里奥音乐: ${bgmEnabled ? '开' : '关'}`;
+        }
+        
+        function updateSFXButton() {
+            sfxToggle.textContent = `音效: ${sfxEnabled ? '开' : '关'}`;
+        }
+        
+        function updateFullscreenButton() {
+            fullscreenBtn.textContent = isFullscreen ? '退出全屏' : '全屏模式';
+            floatingFullscreenBtn.textContent = isFullscreen ? '⛶' : '⛶';
+        }
+
+        // 全屏功能
+        function toggleFullscreen() {
+            if (!isFullscreen) {
+                enterFullscreen();
+            } else {
+                exitFullscreen();
+            }
+        }
+        
+        function enterFullscreen() {
+            const element = document.documentElement;
+            
+            if (element.requestFullscreen) {
+                element.requestFullscreen();
+            } else if (element.mozRequestFullScreen) {
+                element.mozRequestFullScreen();
+            } else if (element.webkitRequestFullscreen) {
+                element.webkitRequestFullscreen();
+            } else if (element.msRequestFullscreen) {
+                element.msRequestFullscreen();
+            }
+            
+            isFullscreen = true;
+            document.body.classList.add('fullscreen');
+            updateFullscreenButton();
+        }
+        
+        function exitFullscreen() {
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            } else if (document.mozCancelFullScreen) {
+                document.mozCancelFullScreen();
+            } else if (document.webkitExitFullscreen) {
+                document.webkitExitFullscreen();
+            } else if (document.msExitFullscreen) {
+                document.msExitFullscreen();
+            }
+            
+            isFullscreen = false;
+            document.body.classList.remove('fullscreen');
+            updateFullscreenButton();
+        }
+        
+        // 监听全屏变化
+        document.addEventListener('fullscreenchange', handleFullscreenChange);
+        document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+        document.addEventListener('mozfullscreenchange', handleFullscreenChange);
+        document.addEventListener('MSFullscreenChange', handleFullscreenChange);
+        
+        function handleFullscreenChange() {
+            isFullscreen = !!(document.fullscreenElement || document.webkitFullscreenElement || 
+                             document.mozFullScreenElement || document.msFullscreenElement);
+            document.body.classList.toggle('fullscreen', isFullscreen);
+            updateFullscreenButton();
+            
+            // 调整画布大小以适应全屏
+            if (isFullscreen) {
+                adjustCanvasSize();
+            } else {
+                // 恢复原始尺寸
+                canvas.width = GAME_WIDTH;
+                canvas.height = GAME_HEIGHT;
+                if (!isGameOver) {
+                    drawGame();
+                }
+            }
+        }
+        
+        function adjustCanvasSize() {
+            if (!isFullscreen) return;
+            
+            const container = document.querySelector('.game-area');
+            const containerWidth = container.clientWidth;
+            const containerHeight = container.clientHeight;
+            
+            // 保持宽高比
+            const size = Math.min(containerWidth, containerHeight) - 40; // 减去内边距
+            
+            canvas.width = size;
+            canvas.height = size;
+            
+            if (!isGameOver) {
+                drawGame();
+            }
+        }
+        
+        // 监听窗口大小变化
+        window.addEventListener('resize', function() {
+            if (isFullscreen) {
+                adjustCanvasSize();
+            }
+        });
+
+        // 初始化游戏
+        function initGame() {
+            // 初始化蛇
+            snake = [
+                {x: 5, y: Math.floor(GRID_HEIGHT/2)},
+                {x: 4, y: Math.floor(GRID_HEIGHT/2)},
+                {x: 3, y: Math.floor(GRID_HEIGHT/2)}
+            ];
+            
+            // 初始化方向
+            direction = 'right';
+            nextDirection = 'right';
+            
+            // 初始化分数
+            score = 0;
+            currentScore = 0;
+            updateScore();
+            
+            // 生成食物
+            generateFood();
+            
+            // 更新游戏状态
+            isGameOver = false;
+            isPaused = false;
+            gameStatusElement.textContent = '游戏进行中';
+            
+            // 清除之前的游戏循环
+            if (gameInterval) {
+                clearInterval(gameInterval);
+            }
+            
+            // 开始游戏循环
+            gameInterval = setInterval(gameLoop, gameSpeed);
+            
+            // 绘制初始状态
+            drawGame();
+            
+            // 如果背景音乐已启用，播放背景音乐
+            if (bgmEnabled && audioEnabled) {
+                playBGM();
+            }
+        }
+
+        // 游戏主循环
+        function gameLoop() {
+            if (isPaused || isGameOver) return;
+            
+            // 更新方向
+            direction = nextDirection;
+            
+            // 移动蛇
+            moveSnake();
+            
+            // 检查碰撞
+            if (checkCollision()) {
+                gameOver();
+                return;
+            }
+            
+            // 检查是否吃到食物
+            if (checkFoodCollision()) {
+                // 增加分数
+                score += 10;
+                currentScore = score;
+                updateScore();
+                
+                // 播放吃食物音效
+                playEatSound();
+                
+                // 生成新食物
+                generateFood();
+            } else {
+                // 如果没有吃到食物，移除蛇尾
+                snake.pop();
+            }
+            
+            // 绘制游戏
+            drawGame();
+        }
+
+        // 移动蛇
+        function moveSnake() {
+            // 复制蛇头
+            const head = {...snake[0]};
+            
+            // 根据方向移动蛇头
+            switch(direction) {
+                case 'up':
+                    head.y -= 1;
+                    break;
+                case 'down':
+                    head.y += 1;
+                    break;
+                case 'left':
+                    head.x -= 1;
+                    break;
+                case 'right':
+                    head.x += 1;
+                    break;
+            }
+            
+            // 将新的头部添加到蛇身
+            snake.unshift(head);
+        }
+
+        // 检查碰撞
+        function checkCollision() {
+            const head = snake[0];
+            
+            // 检查是否撞墙
+            if (head.x < 0 || head.x >= GRID_WIDTH || 
+                head.y < 0 || head.y >= GRID_HEIGHT) {
+                return true;
+            }
+            
+            // 检查是否撞到自己
+            for (let i = 1; i < snake.length; i++) {
+                if (head.x === snake[i].x && head.y === snake[i].y) {
+                    return true;
+                }
+            }
+            
+            return false;
+        }
+
+        // 检查食物碰撞
+        function checkFoodCollision() {
+            const head = snake[0];
+            return head.x === food.x && head.y === food.y;
+        }
+
+        // 生成食物
+        function generateFood() {
+            // 创建一个不在蛇身上的随机位置
+            let newFood;
+            let isOnSnake;
+            
+            do {
+                newFood = {
+                    x: Math.floor(Math.random() * GRID_WIDTH),
+                    y: Math.floor(Math.random() * GRID_HEIGHT)
+                };
+                
+                isOnSnake = false;
+                for (let segment of snake) {
+                    if (segment.x === newFood.x && segment.y === newFood.y) {
+                        isOnSnake = true;
+                        break;
+                    }
+                }
+            } while (isOnSnake);
+            
+            food = newFood;
+        }
+
+        // 绘制游戏
+        function drawGame() {
+            // 计算缩放比例
+            const scaleX = canvas.width / GAME_WIDTH;
+            const scaleY = canvas.height / GAME_HEIGHT;
+            const scale = Math.min(scaleX, scaleY);
+            
+            // 清除画布
+            ctx.fillStyle = '#111';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // 保存当前状态并应用缩放
+            ctx.save();
+            ctx.scale(scale, scale);
+            
+            // 绘制网格
+            ctx.strokeStyle = '#222';
+            ctx.lineWidth = 0.5;
+            for (let x = 0; x < GAME_WIDTH; x += GRID_SIZE) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, GAME_HEIGHT);
+                ctx.stroke();
+            }
+            for (let y = 0; y < GAME_HEIGHT; y += GRID_SIZE) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(GAME_WIDTH, y);
+                ctx.stroke();
+            }
+            
+            // 绘制蛇 - 使用选择的颜色主题
+            snake.forEach((segment, index) => {
+                // 获取蛇身颜色
+                ctx.fillStyle = getSnakeColor(index, snake.length);
+                
+                ctx.fillRect(
+                    segment.x * GRID_SIZE, 
+                    segment.y * GRID_SIZE, 
+                    GRID_SIZE - 1, 
+                    GRID_SIZE - 1
+                );
+                
+                // 蛇身边框
+                ctx.strokeStyle = getSnakeBorderColor();
+                ctx.lineWidth = 1;
+                ctx.strokeRect(
+                    segment.x * GRID_SIZE, 
+                    segment.y * GRID_SIZE, 
+                    GRID_SIZE - 1, 
+                    GRID_SIZE - 1
+                );
+                
+                // 为蛇头添加眼睛
+                if (index === 0) {
+                    ctx.fillStyle = 'white';
+                    const eyeSize = GRID_SIZE / 5;
+                    
+                    // 根据方向确定眼睛位置
+                    let leftEyeX, leftEyeY, rightEyeX, rightEyeY;
+                    
+                    switch(direction) {
+                        case 'right':
+                            leftEyeX = segment.x * GRID_SIZE + GRID_SIZE - eyeSize - 2;
+                            leftEyeY = segment.y * GRID_SIZE + eyeSize * 2;
+                            rightEyeX = segment.x * GRID_SIZE + GRID_SIZE - eyeSize - 2;
+                            rightEyeY = segment.y * GRID_SIZE + GRID_SIZE - eyeSize * 3;
+                            break;
+                        case 'left':
+                            leftEyeX = segment.x * GRID_SIZE + 2;
+                            leftEyeY = segment.y * GRID_SIZE + eyeSize * 2;
+                            rightEyeX = segment.x * GRID_SIZE + 2;
+                            rightEyeY = segment.y * GRID_SIZE + GRID_SIZE - eyeSize * 3;
+                            break;
+                        case 'up':
+                            leftEyeX = segment.x * GRID_SIZE + eyeSize * 2;
+                            leftEyeY = segment.y * GRID_SIZE + 2;
+                            rightEyeX = segment.x * GRID_SIZE + GRID_SIZE - eyeSize * 3;
+                            rightEyeY = segment.y * GRID_SIZE + 2;
+                            break;
+                        case 'down':
+                            leftEyeX = segment.x * GRID_SIZE + eyeSize * 2;
+                            leftEyeY = segment.y * GRID_SIZE + GRID_SIZE - eyeSize - 2;
+                            rightEyeX = segment.x * GRID_SIZE + GRID_SIZE - eyeSize * 3;
+                            rightEyeY = segment.y * GRID_SIZE + GRID_SIZE - eyeSize - 2;
+                            break;
+                    }
+                    
+                    // 绘制眼睛
+                    ctx.beginPath();
+                    ctx.arc(leftEyeX, leftEyeY, eyeSize, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    ctx.beginPath();
+                    ctx.arc(rightEyeX, rightEyeY, eyeSize, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // 瞳孔
+                    ctx.fillStyle = 'black';
+                    ctx.beginPath();
+                    ctx.arc(leftEyeX, leftEyeY, eyeSize/2, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    ctx.beginPath();
+                    ctx.arc(rightEyeX, rightEyeY, eyeSize/2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+            
+            // 绘制食物 - 使用黄色与任何主题形成对比
+            ctx.fillStyle = '#FFD600';
+            ctx.beginPath();
+            const centerX = food.x * GRID_SIZE + GRID_SIZE / 2;
+            const centerY = food.y * GRID_SIZE + GRID_SIZE / 2;
+            const radius = GRID_SIZE / 2 - 1;
+            ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 食物光泽效果
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.beginPath();
+            ctx.arc(centerX - radius/3, centerY - radius/3, radius/3, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 恢复状态
+            ctx.restore();
+        }
+
+        // 更新分数显示
+        function updateScore() {
+            scoreElement.textContent = score;
+            
+            // 更新最高分
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('snakeHighScore', highScore);
+                highScoreElement.textContent = highScore;
+            }
+        }
+
+        // 游戏结束
+        function gameOver() {
+            isGameOver = true;
+            clearInterval(gameInterval);
+            gameStatusElement.textContent = '游戏结束! 按重新开始按钮再玩一次';
+            
+            // 播放游戏结束音效
+            playGameOverSound();
+            
+            // 停止背景音乐
+            stopBGM();
+            
+            // 绘制游戏结束文字
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = '#FF5252';
+            ctx.font = 'bold 24px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('游戏结束!', canvas.width / 2, canvas.height / 2 - 15);
+            
+            ctx.fillStyle = 'white';
+            ctx.font = '18px Arial';
+            ctx.fillText(`得分: ${score}`, canvas.width / 2, canvas.height / 2 + 15);
+            
+            // 如果得分大于0，提示玩家可以保存成绩
+            if (currentScore > 0) {
+                ctx.fillStyle = '#36D1DC';
+                ctx.font = '16px Arial';
+                ctx.fillText('前往排行榜保存您的成绩', canvas.width / 2, canvas.height / 2 + 45);
+            }
+        }
+
+        // 改变方向
+        function changeDirection(newDirection) {
+            // 防止直接反向移动
+            if (
+                (newDirection === 'up' && direction !== 'down') ||
+                (newDirection === 'down' && direction !== 'up') ||
+                (newDirection === 'left' && direction !== 'right') ||
+                (newDirection === 'right' && direction !== 'left')
+            ) {
+                nextDirection = newDirection;
+            }
+        }
+
+        // 暂停/继续游戏
+        function togglePause() {
+            if (isGameOver) return;
+            
+            isPaused = !isPaused;
+            if (isPaused) {
+                gameStatusElement.textContent = '游戏已暂停';
+                pauseBtn.textContent = '继续游戏';
+                
+                // 暂停背景音乐
+                stopBGM();
+            } else {
+                gameStatusElement.textContent = '游戏进行中';
+                pauseBtn.textContent = '暂停';
+                
+                // 恢复背景音乐
+                if (bgmEnabled && audioEnabled) {
+                    playBGM();
+                }
+            }
+        }
+
+        // 排行榜功能
+        function initializeLeaderboard() {
+            // 如果本地存储中没有成绩数据，初始化一个空数组
+            if (!localStorage.getItem('snakeLeaderboard')) {
+                localStorage.setItem('snakeLeaderboard', JSON.stringify([]));
+            }
+            updateLeaderboard();
+        }
+
+        function updateLeaderboard() {
+            const leaderboardBody = document.getElementById('leaderboard-body');
+            const noScoresElement = document.getElementById('no-scores');
+            const leaderboardData = JSON.parse(localStorage.getItem('snakeLeaderboard')) || [];
+            
+            // 按分数从高到低排序
+            leaderboardData.sort((a, b) => b.score - a.score);
+            
+            leaderboardBody.innerHTML = '';
+            
+            if (leaderboardData.length === 0) {
+                noScoresElement.style.display = 'block';
+            } else {
+                noScoresElement.style.display = 'none';
+                
+                // 只显示前10名
+                const topScores = leaderboardData.slice(0, 10);
+                
+                topScores.forEach((item, index) => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td>${item.player}</td>
+                        <td>${item.score}</td>
+                        <td>${item.date}</td>
+                    `;
+                    leaderboardBody.appendChild(row);
+                });
+            }
+        }
+
+        function saveScoreToLeaderboard(playerName, score) {
+            const leaderboardData = JSON.parse(localStorage.getItem('snakeLeaderboard')) || [];
+            const currentDate = new Date().toLocaleDateString('zh-CN');
+            
+            // 添加新成绩
+            leaderboardData.push({
+                player: playerName || '匿名玩家',
+                score: score,
+                date: currentDate
+            });
+            
+            // 保存回本地存储
+            localStorage.setItem('snakeLeaderboard', JSON.stringify(leaderboardData));
+            
+            // 更新排行榜显示
+            updateLeaderboard();
+            
+            // 清空输入框
+            playerNameInput.value = '';
+            
+            // 显示成功消息
+            alert('成绩保存成功！');
+        }
+
+        // 事件监听器设置函数
+        function setupEventListeners() {
+            // 键盘事件
+            document.addEventListener('keydown', (e) => {
+                // 确保游戏页面是活动页面
+                if (!document.getElementById('game').classList.contains('active')) return;
+                
+                switch(e.key) {
+                    case 'ArrowUp':
+                        changeDirection('up');
+                        break;
+                    case 'ArrowDown':
+                        changeDirection('down');
+                        break;
+                    case 'ArrowLeft':
+                        changeDirection('left');
+                        break;
+                    case 'ArrowRight':
+                        changeDirection('right');
+                        break;
+                    case ' ':
+                        togglePause();
+                        break;
+                    case 'f':
+                    case 'F':
+                        toggleFullscreen();
+                        break;
+                }
+            });
+
+            // 按钮事件
+            startBtn.addEventListener('click', initGame);
+            
+            pauseBtn.addEventListener('click', togglePause);
+            
+            restartBtn.addEventListener('click', initGame);
+            
+            upBtn.addEventListener('click', () => changeDirection('up'));
+            
+            downBtn.addEventListener('click', () => changeDirection('down'));
+            
+            leftBtn.addEventListener('click', () => changeDirection('left'));
+            
+            rightBtn.addEventListener('click', () => changeDirection('right'));
+            
+            // 保存成绩按钮
+            saveScoreBtn.addEventListener('click', () => {
+                if (currentScore > 0) {
+                    const playerName = playerNameInput.value.trim();
+                    saveScoreToLeaderboard(playerName, currentScore);
+                } else {
+                    alert('您还没有游戏成绩，请先玩游戏！');
+                }
+            });
+        }
+
+        // 初始化显示
+        function initializeDisplay() {
+            highScoreElement.textContent = highScore;
+            
+            // 绘制初始静态画面
+            ctx.fillStyle = '#111';
+            ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+            
+            ctx.fillStyle = 'white';
+            ctx.font = '20px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('点击"开始游戏"按钮', GAME_WIDTH / 2, GAME_HEIGHT / 2);
+        }
+
+        // 页面导航功能
+        function setupNavigation() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const pages = document.querySelectorAll('.page');
+            const startGameBtn = document.querySelector('.start-game-btn');
+            
+            // 导航点击事件
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // 移除所有active类
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    pages.forEach(page => page.classList.remove('active'));
+                    
+                    // 添加active类到当前链接和页面
+                    this.classList.add('active');
+                    const pageId = this.getAttribute('data-page');
+                    document.getElementById(pageId).classList.add('active');
+                    
+                    // 如果切换到排行榜页面，更新排行榜
+                    if (pageId === 'leaderboard') {
+                        updateLeaderboard();
+                    }
+                });
+            });
+            
+            // 首页开始游戏按钮
+            if (startGameBtn) {
+                startGameBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // 移除所有active类
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    pages.forEach(page => page.classList.remove('active'));
+                    
+                    // 添加active类到游戏页面
+                    document.querySelector('.nav-link[data-page="game"]').classList.add('active');
+                    document.getElementById('game').classList.add('active');
+                });
+            }
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            setupNavigation();
+            setupEventListeners();
+            initializeDisplay();
+            initializeLeaderboard();
+            initializeAudioControls();
+            initializeColorControls();
+            
+            // 如果直接打开游戏页面，初始化游戏显示
+            if (document.getElementById('game').classList.contains('active')) {
+                initializeDisplay();
+            }
+        });
+    </script>
+</body>
+</html>
